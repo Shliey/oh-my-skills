@@ -1,13 +1,15 @@
 # Oh My Skills
 
-为 Agent 提供两套可独立使用的工作指令。一套帮助你完成任务并查验结果，另一套带你沿原文读懂机器学习论文。每项技能都可以安装到 Codex，也可以直接把完整的 `SKILL.md` 交给聊天 Agent。
+按任务选择技能。每项都能单独安装，也可以直接把完整 Markdown 交给聊天 Agent。
 
 [快速上手](#快速上手) · [安装到 Codex](#安装到-codex) · [使用场景](#使用场景) · [验证与反馈](#验证与反馈)
 
 | 技能 | 适合什么时候用 | 可得到的结果 |
 | --- | --- | --- |
 | [Evidence-driven Delivery](skills/evidence-driven-delivery/SKILL.md) | 实现改动、修订文档或核对已有成果 | 可用产物、实际核验结果和待确认事项 |
-| [Deep Paper Reading](skills/deep-paper-reading/SKILL.md) | 深读论文、追踪张量形状或核对实验结论 | 带来源的解释、数据流、双栏批注或汇报讲稿 |
+| [Paper Tutor](skills/paper-tutor/SKILL.md) | 读懂一篇论文，补前置知识 | 前作对照、逐句批注、机制追踪和自测 |
+| [Literature Survey](skills/literature-survey/SKILL.md) | 梳理一个方向，选择基线 | 检索记录、技术谱系、可比性矩阵和待验证问题 |
+| [Research Workflow](skills/research-workflow/SKILL.md) | 组织复现、实验或组会 | 实验契约、结果判定或汇报材料 |
 
 技能各由一份 Markdown 构成，无额外运行时依赖。读取文件、运行测试和生成成品取决于当前 Agent 可用的工具。
 
@@ -22,7 +24,7 @@ $evidence-driven-delivery 根据我提供的会议笔记写一份可直接复制
 ```
 
 ```text
-$deep-paper-reading trace 根据我附上的论文，沿一条输入解释图 2 的每个数据箭头、各阶段的张量形状和证据缺口。
+$paper-tutor trace 根据我附上的论文，沿一条输入解释图 2 的每个数据箭头、各阶段的张量形状和证据缺口。
 ```
 
 ## 安装到 Codex
@@ -34,10 +36,10 @@ git clone https://github.com/Shliey/oh-my-skills.git
 cd oh-my-skills
 ```
 
-在仓库根目录运行下面的命令。默认安装两项技能。只需要一项时，把 `$selectedSkills` 改成对应的单项数组，例如 `@('deep-paper-reading')`。
+在仓库根目录运行下面的命令。默认安装全部技能。只需要一项时，把 `$selectedSkills` 改成对应的单项数组，例如 `@('paper-tutor')`。
 
 ```powershell
-$selectedSkills = @('evidence-driven-delivery', 'deep-paper-reading')
+$selectedSkills = @('evidence-driven-delivery', 'paper-tutor', 'literature-survey', 'research-workflow')
 $skillsRoot = if ($env:CODEX_HOME) {
     Join-Path $env:CODEX_HOME 'skills'
 } else {
@@ -72,29 +74,31 @@ foreach ($name in $selectedSkills) {
 
 交付时会说明产物、实际做过的检查和剩余缺口。纯聊天可以完成文本交付和依据核对。涉及测试、运行或远端发布时，实际结论取决于当前工具和权限。
 
-### Deep Paper Reading
+### 从一篇论文到研究项目
 
-提供论文原文、可访问的论文链接或节选。默认中文，按问题选择阅读范围。在 Codex 中可以把下列模式加到 `$deep-paper-reading` 后。
+原 `deep-paper-reading` 已拆为三个独立入口。升级前将旧目录移到技能搜索路径之外，旧调用名不再注册。只读一篇装 Paper Tutor 即可。
 
-| 模式 | 用来回答 |
-| --- | --- |
-| `full`（默认） | 论文解决什么，从输入到结论的证据链是什么？ |
-| `overview` | 输入输出、总体架构和主要发现是什么？ |
-| `module` | 这条图中箭头、这个公式或模块具体做什么？ |
-| `trace` | 一条输入怎样变成输出，每一步的数据形状是什么？ |
-| `evidence` | 指标、基线和消融支持了哪些结论？ |
-| `presentation` | 如何把原文内容编排成图解汇报和逐页讲稿？ |
+~~~text
+$paper-tutor tutor 我第一次接触这个方向。先用同一个例子讲清以前的方法，再带我读图 2。
+$literature-survey 比较附件中各路线的训练数据和评测条件，列出不能直接比较的结果。
+$research-workflow 根据选定基线起草实验契约，先不运行。
+$research-workflow report 用这份实验记录准备组会汇报，单独保存私人讲稿。
+~~~
 
-有文件输出能力时，完整深读默认交付一个离线双栏 HTML，左栏为可收录的原文与中文译文，右栏为对应批注。纯聊天默认 Markdown，也可明确指定 `full format=markdown` 或 `module format=html`。需要对照源码时，附上允许读取的仓库或文件，并说明要核对的机制。
+Paper Tutor 默认 `full`，文件环境交付离线双栏 HTML，聊天用 Markdown。用 `tutor` 互动学习，`history` 追溯前作，`prerequisite` 补课，`compare` 对照新旧方法。也支持 `overview`、`story`、`module`、`trace` 和 `evidence`。单篇汇报使用 Research Workflow 的 `presentation` 或 `report`。
+
+三者可通过版本、证据位置和待核实项衔接。提供上一步的材料即可继续，生成读本不会自动启动训练。
 
 ## 验证与反馈
 
-提交修改前运行 `git diff --check`。如果本机已有 `skill-creator` 的校验器，可以从仓库根目录检查两份技能的元数据。按本机实际安装路径调整校验器位置。
+提交修改前运行 `git diff --check`。如果本机已有 `skill-creator` 的校验器，可以从仓库根目录检查全部技能的元数据。按本机实际安装路径调整校验器位置。
 
 ```powershell
 $validator = Join-Path $HOME '.codex/skills/.system/skill-creator/scripts/quick_validate.py'
 python -X utf8 -B $validator .\skills\evidence-driven-delivery
-python -X utf8 -B $validator .\skills\deep-paper-reading
+python -X utf8 -B $validator ./skills/paper-tutor
+python -X utf8 -B $validator ./skills/literature-survey
+python -X utf8 -B $validator ./skills/research-workflow
 ```
 
 修改技能指令时，用一个代表性任务检查实际输出。反馈时附上所用技能、最小可共享示例、预期和实际结果。
